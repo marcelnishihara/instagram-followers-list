@@ -1,0 +1,12 @@
+{
+  "name": "instagram-followers-list",
+  "author": {
+    "name": "Marcel Nishihara",
+    "url": "https://github.com/marcelnishihara"
+  },
+  "homepage": "https://github.com/marcelnishihara/instagram-followers-list",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcelnishihara/instagram-followers-list.git"
+  }
+}

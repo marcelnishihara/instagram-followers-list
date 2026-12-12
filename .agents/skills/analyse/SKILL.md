@@ -12,15 +12,17 @@ description: >-
 Keep `data/instagram.db` up to date whenever new `.zip` exports are placed in `data/`, and present an instant health & evolution summary.
 
 ## Execution Steps
+*(Use `ig-analyzer` when installed via `pip install -e .`, or `PYTHONPATH=src python3 -m ig_analyzer.cli` from the repo root. Pass `--db` and `--data-dir` if working outside the repo.)*
+
 1. **Sync new `.zip` archives into SQLite:**
    ```bash
-   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db ingest --data-dir data
+   ig-analyzer --db data/instagram.db ingest --data-dir data
    ```
    *(Already-ingested snapshot dates are skipped automatically; only new `.zip` files are processed.)*
 2. **Generate overview reports:**
    ```bash
-   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze evolution
-   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze queue
+   ig-analyzer --db data/instagram.db analyze evolution
+   ig-analyzer --db data/instagram.db analyze queue
    ```
 3. **Present a concise, layperson-friendly summary:**
    - State whether new `.zip` files were ingested (or if the database was already up to date).

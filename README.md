@@ -5,182 +5,103 @@
 <div align="center">
 
 [![Project Status: Active](https://img.shields.io/badge/status-active-success.svg)](https://www.repostatus.org/#active)
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue.svg)](https://github.com/marcelnishihara/instagram-followers-list/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-blue.svg)](https://github.com/marcelnishihara/instagram-followers-list/releases)
+[![Antigravity Plugin](https://img.shields.io/badge/Antigravity-Plugin-4285F4.svg?logo=google&logoColor=white)](plugin.json)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-Local-003B57.svg?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![SDD](https://img.shields.io/badge/architecture-SDD-informational.svg)](specs/)
 [![Antigravity Skills](https://img.shields.io/badge/Antigravity-Skills-4285F4.svg?logo=google&logoColor=white)](.agents/skills/)
 
-*Local, zero-dependency Instagram account analyzer powered by official Instagram data export `.zip` archives, Specification-Driven Development (SDD), and local SQLite.*
+*Track your Instagram followers, handle renames, and unfollows safely from official `.zip` exports — powered by local SQLite and Antigravity AI skills.*
 
-[Motivation](#motivation--evolution-vs-master) •
-[Architecture](#architecture--workflow-sdd) •
-[Structure](#repository-structure) •
-[Quick Start](#quick-start-cli) •
-[Antigravity (`agy`)](#running-with-antigravity-agy)
+[Features](#features) •
+[Antigravity Skills](#antigravity-skills) •
+[Quick Start](#quick-start) •
+[Architecture](#technical-documentation)
 
 </div>
 
 > [!IMPORTANT]
-> **Privacy & Security:** Personal data (`.zip`, `.db`, `.csv`, and exported JSONs under `data/`) must never be committed. `.gitignore` strictly ignores `data/*` (except `data/README.md` and `data/README.pt-BR.md`), `*.zip`, `*.db`, `*.sqlite*`, and `*.csv`.
+> **Privacy First:** Everything runs 100% locally. Your `.zip` exports, `instagram.db`, and spreadsheets under `data/` are strictly git-ignored and never leave your machine.
 
 ---
 
-## Motivation & Evolution (vs. Legacy `v0.x`)
+## Why This Project?
 
-The original [`v0.2.5`](https://github.com/marcelnishihara/instagram-followers-list/tree/6d0db12) Selenium + ChromeDriver scraper broke due to Meta's desktop UI changes:
+Instead of fragile browser scraping that breaks whenever Instagram changes its UI, **Instagram Followers List** reads your **official Instagram data export `.zip` archives** into a local **SQLite** database (`data/instagram.db`).
 
-- **Issue [#1 — XPath Out of Date](https://github.com/marcelnishihara/instagram-followers-list/issues/1):** Instagram desktop updates invalidated static XPath selectors.
-- **Issue [#2 — Method scrollTo() isn't work](https://github.com/marcelnishihara/instagram-followers-list/issues/2):** Virtualized modal scrolling (`/{user}/following`) skipped or failed to load accounts.
-
-The `v1.0.0` architecture replaces fragile browser scraping with a deterministic data pipeline:
-1. **Zero ChromeDriver/XPath dependencies:** Parses official Instagram `.zip` exports using Python's standard library only.
-2. **Immutable identity via `timestamp`:** Correlates accounts across `@username` renames using `following_ts` / `followers_ts`, preserving full lineage in `username_history`.
-3. **Serverless local SQLite:** Stores multi-snapshot history, detects received/executed unfollows, and exports spreadsheet-compatible CSVs.
+You drop your `.zip` files into [`data/`](data/README.md) and get instant answers: who unfollowed you, who changed their `@username`, how your account evolved over time, and a safe cleanup workflow.
 
 ---
 
-## Architecture & Workflow (SDD)
+## Features
 
-### 1. Ingestion & Cleanup Pipeline
-
-```mermaid
-flowchart TD
-    A["Instagram ZIP Export"] --> B["Read connections/followers_and_following + signals"]
-    B --> C{"Resolve account in SQLite"}
-    C -->|"Matching timestamp (following_ts / followers_ts)"| D["Update current_username + append username_history"]
-    C -->|"New timestamp & new username"| E["Create new account_id (account_type = unknown)"]
-    C -->|"Missing in latest snapshot"| F["Record unfollow or potential deactivation"]
-
-    D --> G["Enrich automatic flags"]
-    E --> G
-    F --> G
-
-    G --> H["hide_story_from.json / blocked_profiles.json"]
-    G --> I["Optional signals (likes, story_likes, notes)"]
-
-    H --> J["Export triage CSV / to_unfollow queue"]
-    I --> J
-    J --> K["Surgical unfollow / deactivation check"]
-    K --> L["Record unfollowed_at + unfollow_source"]
-```
-
-### 2. Database Schema (`instagram.db`)
-
-```mermaid
-erDiagram
-    ACCOUNTS ||--o{ USERNAME_HISTORY : "tracks @"
-    ACCOUNTS ||--o{ SNAPSHOTS : "appears in"
-    ACCOUNTS ||--o{ INTERACTION_SIGNALS : "has optional"
-
-    ACCOUNTS {
-        integer account_id PK
-        text current_username
-        text display_name
-        text account_type
-        boolean active_account
-        boolean to_unfollow
-        text unfollowed_at
-        text unfollow_source
-        boolean hide_story_from
-        boolean is_blocked
-        text muted_options
-        text notes
-    }
-
-    USERNAME_HISTORY {
-        integer id PK
-        integer account_id FK
-        text username
-        text first_seen_date
-        text last_seen_date
-    }
-
-    SNAPSHOTS {
-        integer id PK
-        text snapshot_date
-        integer account_id FK
-        boolean following
-        boolean followers
-        integer following_ts
-        integer followers_ts
-    }
-
-    INTERACTION_SIGNALS {
-        integer id PK
-        integer account_id FK
-        text signal_type
-        text last_interaction_at
-        integer total_count
-    }
-
-    TIMELINE_EVENTS {
-        integer id PK
-        integer event_ts
-        text event_type
-        text description
-        text source
-    }
-```
+- **Automatic `@username` Rename Tracking:** Matches accounts across snapshots using Instagram's immutable follow timestamps (`following_ts` / `followers_ts`), so handle renames never look like lost followers.
+- **Unfollow & Deactivation Insights:** Spot accounts you follow that don't follow back, filter out influencers/institutions, and distinguish real unfollows from paused/deactivated profiles.
+- **Account Lifecycle Timeline:** Chronological feed of account creation, profile edits, posts, stories, follows, renames, unfollows, and mutual follow-back durations.
+- **Custom Account Categories & Triage:** Classify accounts (`family`, `personal`, `influencer`, or any custom `account_type`), mark `to_unfollow`, and track `unfollowed_at` timestamps.
+- **Zero External Dependencies:** Pure Python standard library (`sqlite3`, `zipfile`, `json`, `csv`, `unittest`).
 
 ---
 
-## Repository Structure
+## Antigravity Skills
 
-- [`specs/`](specs/) — SDD specifications:
-  - [`001-domain-and-data-model.md`](specs/001-domain-and-data-model.md)
-  - [`002-zip-ingestion-pipeline.md`](specs/002-zip-ingestion-pipeline.md)
-  - [`003-analysis-and-cleanup-workflow.md`](specs/003-analysis-and-cleanup-workflow.md)
-  - [`004-timeline.md`](specs/004-timeline.md)
-- [`src/ig_analyzer/`](src/ig_analyzer/) — Standard-library Python package (`db.py`, `ingest.py`, `migrate_csv.py`, `accounts.py`, `analyze.py`, `cli.py`)
-- [`tests/`](tests/) — Unit tests using anonymized synthetic ZIP fixtures
-- [`.agents/skills/`](.agents/skills/) — Antigravity workspace skills (`analyse`, `instagram-analytics`, `instagram-cleanup`, `timeline`, `validate-browser-env`)
-- [`data/`](data/README.md) — Local-only `.zip` exports and `instagram.db` (git-ignored)
+When opened in **Antigravity CLI / IDE**, five workspace skills let you operate the entire project in natural language:
+
+| Skill | What it does | Example prompt |
+| :--- | :--- | :--- |
+| **`/analyse`** | Detects and ingests any new `.zip` files in `data/` and summarizes your database health | `/analyse` |
+| **`/instagram-analytics`** | Generates formatted tables (`non-mutuals`, `evolution`, `renames`), runs interactive `unknown` triage forms, and manages `account_type`s | `/instagram-analytics Show non-mutuals excluding influencers` |
+| **`/timeline`** | Displays a 2-column chronological timeline with filters (`--clean`, `--export`, `--posts`, `--feed`, `--stories`, `--follow-request`, `--unfollow`, `--follow-back`, `--help`) | `/timeline --follow-back --limit 10` |
+| **`/instagram-cleanup`** | Executes your approved `to_unfollow` queue safely via `/browser` (supporting standard unfollow or **soft-block** `Block → Unblock` for mutuals) | `/instagram-cleanup` |
+| **`/validate-browser-env`** | Audits WSL2 ↔ Windows Chrome DevTools connectivity before running `/browser` | `/validate-browser-env` |
 
 ---
 
-## Quick Start (CLI)
+## Quick Start
+
+1. **Export your Instagram data in JSON format** and place the `.zip` archive(s) in [`data/`](data/README.md).
+2. **Ingest into local SQLite:**
+   ```bash
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db ingest --data-dir data
+   ```
+3. **Run reports or manage accounts:**
+   ```bash
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze evolution
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze non-mutuals --exclude-type influencer --active-only
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze renames
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze timeline --clean --limit 40
+   PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze queue
+   ```
+
+<details>
+<summary>Optional: Install as Antigravity Plugin & Global CLI, CSV Export, and Tests</summary>
 
 ```bash
-# 1. Run unit tests
+# Install global `ig-analyzer` CLI command (works from any directory)
+pip install --no-build-isolation --no-deps -e .
+
+# Install as an Antigravity plugin (loads all 5 skills + AGENTS.md globally)
+agy plugin install .
+
+# Run unit tests (anonymized synthetic ZIP fixtures)
 python3 -m unittest discover -s tests -v
 
-# 2. Ingest all .zip archives in data/ into data/instagram.db
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db ingest --data-dir data
+# Manage account types and metadata
+ig-analyzer --db data/instagram.db account types
+ig-analyzer --db data/instagram.db account update <username> --type <category> --to-unfollow true
 
-# 3. Run reports & inspect/update accounts
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze evolution
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze non-mutuals --exclude-type influencer --active-only
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze renames
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze timeline --clean --limit 40
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db analyze queue
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db account types
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db account update <username> --type <category> --to-unfollow true
+# Export current state to CSV or import a legacy CSV mapping
+ig-analyzer --db data/instagram.db export-csv --out data/instagram_latest.csv
+ig-analyzer --db data/instagram.db migrate-csv data/legacy_mapping.csv
 ```
 
-### Optional: Spreadsheet Export & Legacy Text Mappings
-If you prefer reviewing accounts in a spreadsheet or already maintain a legacy text/CSV classification file:
-
-```bash
-# Export current state to a spreadsheet-friendly CSV
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db export-csv --out data/instagram_latest.csv
-
-# Import existing manual classifications (account_type, to_unfollow, active_account)
-PYTHONPATH=src python3 -m ig_analyzer.cli --db data/instagram.db migrate-csv data/legacy_mapping.csv
-```
+</details>
 
 ---
 
-## Running with Antigravity (`agy`)
+## Technical Documentation
 
-This repository is also designed to be operated through **Antigravity CLI / IDE**, combining deterministic SQLite ingestion with surgical `/browser` automation:
-
-1. **Validate `/browser` bridge (optional, WSL2 ↔ Windows Chrome):**
-   - Run the local skill [`.agents/skills/validate-browser-env/SKILL.md`](.agents/skills/validate-browser-env/SKILL.md) to audit DevTools connectivity before opening pages.
-2. **Ingest new `.zip` exports:**
-   - Drop a new `.zip` into [`data/`](data/README.md) and run `/analyse` (or ask the agent to sync `data/instagram.db`); only new snapshot dates are ingested and summarized automatically.
-3. **Interactive triage & deactivation checks:**
-   - Use interactive forms in Antigravity to classify `unknown` accounts (`account_type` and `to_unfollow`).
-   - Use `/browser` only on the short list of discrepancies (accounts in `following.json` missing from the web modal) to confirm deactivated profiles without triggering rate limits.
-4. **Execute cleanup:**
-   - Review `analyze queue`, run approved unfollows (`to_unfollow = TRUE`) via `/browser` with safe pauses, and record `unfollowed_at` in SQLite.
+- **[Architecture & Database Schema](docs/ARCHITECTURE.md)** — Mermaid diagrams (`flowchart` & `erDiagram`), pipeline internals, and legacy `v0.x` context (Issues #1 and #2).
+- **[SDD Specifications](specs/)** — Formal contracts for the data model (`001`), ingestion (`002`), workflows (`003`), and timeline (`004`).
+- **[Workspace Rules](AGENTS.md)** — Agent safety, privacy, and communication guidelines.
