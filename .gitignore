@@ -1,6 +1,29 @@
-# FOLDERS
-__pycache__
-env
+# Personal data & Instagram exports (NEVER commit to GitHub)
+data/*
+!data/README.md
+!data/README.pt-BR.md
+*.zip
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+*.jsonl
 
-# FILES 
-chromedriver.exe
+# Windows / OS metadata
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
