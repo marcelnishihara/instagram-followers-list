@@ -26,14 +26,14 @@
 
 ---
 
-## Motivação & Evolução (vs. `master`)
+## Motivação & Evolução (vs. `v0.x` legado)
 
-Na branch [`master`](https://github.com/marcelnishihara/instagram-followers-list/tree/master), a abordagem original dependia de *web scraping* com Selenium + ChromeDriver, o que se tornou frágil com as mudanças frequentes de interface da Meta:
+Na versão original ([`v0.2.5`](https://github.com/marcelnishihara/instagram-followers-list/tree/6d0db12)), a abordagem dependia de *web scraping* com Selenium + ChromeDriver, o que se tornou frágil com as mudanças frequentes de interface da Meta:
 
 - **Issue [#1 — XPath Out of Date](https://github.com/marcelnishihara/instagram-followers-list/issues/1):** atualizações na interface desktop do Instagram quebravam os seletores XPath.
 - **Issue [#2 — Method scrollTo() isn't work](https://github.com/marcelnishihara/instagram-followers-list/issues/2):** a rolagem virtualizada dos modais (`/{user}/following`) impedia ou omitia usuários na coleta.
 
-Esta branch (`feat/sqlite-analyzer`) resolve esses problemas na raiz:
+A arquitetura `v1.0.0` resolve esses problemas na raiz:
 1. **Zero dependência de ChromeDriver/XPath:** consome diretamente os `.zip` oficiais exportados pelo próprio Instagram (apenas biblioteca padrão do Python).
 2. **Identidade imutável por `timestamp`:** correlaciona contas mesmo quando mudam de `@username`, mantendo o histórico completo em `username_history`.
 3. **Banco local sem servidor (`SQLite`):** armazena múltiplos snapshots, detecta unfollows recebidos/executados e exporta CSVs compatíveis com planilhas.
