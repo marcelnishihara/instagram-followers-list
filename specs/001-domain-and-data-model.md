@@ -18,7 +18,7 @@ Canonical entity per tracked Instagram account.
 - `active_account` (`INTEGER NOT NULL DEFAULT 1` — `1` active, `0` deactivated/paused)
 - `to_unfollow` (`INTEGER` — `1` queued for unfollow, `0` keep, `NULL` undecided)
 - `unfollowed_at` (`TEXT` — ISO-8601 timestamp when unfollow actually occurred)
-- `unfollow_source` (`TEXT` — `'browser'`, `'snapshot_diff'`, `'manual'`)
+- `unfollow_source` (`TEXT` — `'browser'`, `'browser_soft_block'`, `'snapshot_diff'`, `'manual'`)
 - `hide_story_from` (`INTEGER NOT NULL DEFAULT 0`)
 - `is_blocked` (`INTEGER NOT NULL DEFAULT 0`)
 - `muted_options` (`TEXT` — manual note for Android mute flags: `posts,stories,notes`)

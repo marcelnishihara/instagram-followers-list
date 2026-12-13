@@ -19,5 +19,5 @@ Provide deterministic queries, evolution reports, CSV exports compatible with ma
    - `account update <username>`: update `account_type` (including creating new custom categories), `to_unfollow` (`true`/`false`/`clear`), `active_account`, `muted_options`, `notes`, or `unfollowed_at` + `unfollow_source`.
 6. **Optional Spreadsheet Export (`export-csv`):**
    - Export latest snapshot state on demand to a spreadsheet-compatible CSV (`user,href,following,followers,hide_story_from,mutual_followers,active_account,to_unfollow,account_type`).
-6. **Optional Legacy Mapping Migration (`migrate-csv`):**
+7. **Optional Legacy Mapping Migration (`migrate-csv`):**
    - Import `account_type`, `to_unfollow`, and `active_account` from any legacy plain-text/CSV mapping file into `accounts` without overwriting newer snapshot relationship flags.

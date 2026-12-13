@@ -5,7 +5,7 @@
 <div align="center">
 
 [![Status do Projeto: Ativo](https://img.shields.io/badge/status-active-success.svg)](https://www.repostatus.org/#active)
-[![Release](https://img.shields.io/badge/release-v1.1.0-blue.svg)](https://github.com/marcelnishihara/instagram-followers-list/releases)
+[![Release](https://img.shields.io/badge/release-v1.1.1-blue.svg)](https://github.com/marcelnishihara/instagram-followers-list/releases)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity-Plugin-4285F4.svg?logo=google&logoColor=white)](plugin.json)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-Local-003B57.svg?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -103,5 +103,6 @@ ig-analyzer --db data/instagram.db migrate-csv data/legacy_mapping.csv
 ## Documentação Técnica
 
 - **[Arquitetura & Schema do Banco](docs/ARCHITECTURE.md)** — Diagramas Mermaid (`flowchart` e `erDiagram`), detalhes do pipeline e contexto legado `v0.x` (Issues #1 e #2).
-- **[Especificações SDD](specs/)** — Contratos formais do modelo de dados (`001`), ingestão (`002`), fluxos (`003`) e timeline (`004`).
+- **[Guia de Backup do Banco](docs/DATABASE_BACKUP.md)** — Como fazer backup e restaurar o `data/instagram.db` com segurança.
+- **[Especificações SDD](specs/)** — Contratos formais do modelo de dados (`001`), ingestão (`002`), fluxos (`003`), timeline (`004`) e empacotamento como plugin (`005`).
 - **[Regras do Workspace](AGENTS.md)** — Diretrizes de privacidade, segurança e comunicação.

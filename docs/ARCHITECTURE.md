@@ -115,7 +115,9 @@ erDiagram
 instagram-followers-list/
 ├── .agents/skills/           # Antigravity workspace skills
 ├── data/                     # Local-only .zip exports & instagram.db (git-ignored)
-├── docs/ARCHITECTURE.md      # Technical architecture & diagrams
+├── docs/
+│   ├── ARCHITECTURE.md       # Technical architecture & diagrams
+│   └── DATABASE_BACKUP.md    # Backup & restore guide for data/instagram.db
 ├── plugin.json               # Antigravity plugin manifest
 ├── rules/AGENTS.md           # Symlink -> ../AGENTS.md (plugin rules)
 ├── skills/                   # Symlink -> .agents/skills (plugin skills)

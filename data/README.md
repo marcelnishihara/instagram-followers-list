@@ -16,5 +16,5 @@ This directory holds local input/output files for `ig-analyzer`. **No personal d
    *(You can store multiple `.zip` archives from different dates here to track historical evolution.)*
 
 ## Local Generated & Optional Files
-- `data/instagram.db`: Local SQLite database created by `ig-analyzer ingest` (`accounts`, `username_history`, `snapshots`, `interaction_signals`).
+- `data/instagram.db`: Local SQLite database created by `ig-analyzer ingest` (`accounts`, `username_history`, `snapshots`, `interaction_signals`, `timeline_events`). See the [Database Backup & Restore Guide](../docs/DATABASE_BACKUP.md) to keep a safe copy.
 - Optional text/spreadsheet files: any ad-hoc exports generated on demand (`export-csv`) or legacy plain-text/CSV mappings you may already have from previous manual tracking (git-ignored).
